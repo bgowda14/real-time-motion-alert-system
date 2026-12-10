@@ -29,9 +29,9 @@ ser = serial.Serial('/dev/cu.usbmodem1301', 9600)
 email_user = os.getenv('EMAIL_USER')
 email_password = os.getenv('EMAIL_PASSWORD')
 
-# Recipient's phone via SMS Gateway (Google Fi in this example)
-recipient_phone_number = '6232876182'
-carrier_gateway = 'tmomail.net'  # For Gmail-to-SMS gateway (T-Mobile)
+# Recipient's phone via the carrier's SMS gateway, configured in .env
+recipient_phone_number = os.getenv('RECIPIENT_PHONE_NUMBER')
+carrier_gateway = os.getenv('SMS_GATEWAY_DOMAIN', 'tmomail.net')  # carrier email-to-SMS gateway
 email_send = f'{recipient_phone_number}@{carrier_gateway}'
 subject = 'Motion Detected - Video Attachment'
 
@@ -84,7 +84,7 @@ def main():
     while True:
         if ser.in_waiting > 0:
             line = ser.readline().decode('utf-8').strip()
-            if "motion detected" in line:
+            if line == "START_VIDEO":  # sent by Motion_Sensor.ino
                 print("Motion detected! Capturing video...")
                 video_filename = 'motion_video.avi'
                 capture_video(video_filename)

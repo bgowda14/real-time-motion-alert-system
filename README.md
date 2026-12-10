@@ -1,86 +1,40 @@
-# 🔐 DIY Arduino Security Camera
+# Arduino Motion Alert
 
-A personal project aimed at building a DIY security camera system using Arduino. The system detects motion and captures images, sending alerts via email or SMS.
+A PIR sensor on an Arduino detects motion; a Python script on the connected computer records a
+10-second webcam clip and sends it through Gmail to a phone's email-to-SMS gateway.
 
-## 📸 Project Overview
+A personal hardware project from 2025.
 
-This project integrates an Arduino with a motion sensor and a camera module to monitor a designated area. When motion is detected, the system captures an image and sends an alert to a predefined contact.
+## How it works
 
-## 🧰 Features
+```
+PIR sensor → Arduino (Motion_Sensor.ino) ── serial "START_VIDEO" ──▶ security.py
+                                                    webcam clip (OpenCV) → Gmail SMTP → phone
+```
 
-- **Motion Detection**: Utilizes a PIR sensor to detect movement.
-- **Image Capture**: Captures images upon motion detection.
-- **Alerts**: Sends notifications via email or SMS.
-- **Modular Design**: Easy to expand with additional features like cloud storage or real-time streaming.
+The Arduino calibrates the sensor for 15 seconds, then signals at most once every 10 minutes.
 
-## 🛠️ Hardware Requirements
+## Hardware
 
-- Arduino Uno or compatible board
-- PIR Motion Sensor
-- Camera Module (e.g., OV7670)
-- Wi-Fi Module (e.g., ESP8266) or GSM Module for SMS
-- Jumper wires and breadboard
-- Power supply
+- Arduino board (the sketch uses pins 13 and 31)
+- PIR motion sensor on pin 13
+- LED on pin 31 (optional)
+- A computer with a webcam, connected over USB
 
-## 🖥️ Software Requirements
+## Setup
 
-- Arduino IDE
-- Python 3.x
-- Required Python libraries:
-  - `opencv-python`
-  - `pyserial`
-  - `smtplib`
-  - `dotenv`
+1. Upload `Motion_Sensor.ino` with the Arduino IDE.
+2. `pip install -r requirements.txt`
+3. `cp .env.example .env` and fill it in.
+4. Set the serial port in `security.py` to your Arduino's, then run `python security.py`.
 
-## 🚀 Getting Started
+## Also here
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/bgowda14/ARDUINO.git
-Set Up the Arduino:
+`hand_recognition.py` is a separate experiment: it counts raised fingers with MediaPipe and sends
+the count to an Arduino over serial.
 
-Connect the PIR sensor and camera module to the Arduino as per the schematic.
+## Limitations
 
-Upload the Motion_Sensor.ino sketch to the Arduino using the Arduino IDE.
-
-Configure the Python Script:
-
-Navigate to the Security directory.
-
-Create a .env file with your email credentials:
-
-ini
-Copy
-Edit
-EMAIL_USER=your_email@example.com
-EMAIL_PASSWORD=your_email_password
-Install the required Python libraries:
-
-bash
-Copy
-Edit
-pip install opencv-python pyserial python-dotenv
-Run the Python script:
-
-bash
-Copy
-Edit
-python security.py
-📁 Repository Structure
-pgsql
-Copy
-Edit
-ARDUINO/
-├── Hand Recognition/
-│   └── [Files related to hand recognition feature]
-├── Motion_Sensor.ino
-├── Security/
-│   └── security.py
-└── README.md
-🤝 Contributing
-Contributions are welcome! Please fork the repository and submit a pull request with your enhancements.
-
-📬 Contact
-For questions or suggestions, feel free to open an issue or contact me at bgowda1412@gmail.com.
-
- 
+- The serial port is hardcoded.
+- Carrier email-to-SMS gateways are limited and may reject video attachments.
+- No automated tests, and the code has not been run against hardware since these fixes.
